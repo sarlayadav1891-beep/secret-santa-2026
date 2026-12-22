@@ -1,0 +1,685 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret Santa 2026 🎄</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #102c25, #174b38, #0d2821);
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+}
+
+.container {
+    width: 100%;
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    margin: 12px 0 25px;
+}
+
+header h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(35px, 7vw, 55px);
+    color: #f5d78e;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #e9e1c9;
+    letter-spacing: 2px;
+    font-size: 12px;
+}
+
+.panel {
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 22px;
+    padding: 28px 20px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #f5d78e;
+    font-family: Georgia, serif;
+}
+
+input {
+    width: min(100%, 340px);
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+    text-align: center;
+    margin: 12px 0;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 10px;
+    padding: 13px 23px;
+    font-weight: bold;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+}
+
+.primary {
+    background: #f2cf7b;
+    color: #243328;
+}
+
+.secondary {
+    background: #ffffff;
+    color: #174b38;
+    margin-top: 15px;
+}
+
+.progress {
+    color: #f5d78e;
+    margin: 15px 0;
+    font-size: 14px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+    margin: 25px auto 10px;
+    max-width: 650px;
+}
+
+.gift {
+    min-height: 105px;
+    border-radius: 15px;
+    color: white;
+    font-size: 36px;
+    border: 2px solid rgba(255,255,255,0.35);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+}
+
+.gift span {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.gift:hover {
+    transform: translateY(-5px) scale(1.03);
+}
+
+.gift.used {
+    opacity: 0.5;
+    background: #555 !important;
+}
+
+.gift.used span {
+    color: #eee;
+}
+
+.gift:nth-child(4n+1) { background: #a52f3c; }
+.gift:nth-child(4n+2) { background: #b98a32; }
+.gift:nth-child(4n+3) { background: #276b50; }
+.gift:nth-child(4n) { background: #385d83; }
+
+.message {
+    min-height: 25px;
+    color: #ffdf91;
+    font-weight: 600;
+    margin: 15px 0 5px;
+}
+
+.result-name {
+    font-size: clamp(32px, 8vw, 48px);
+    color: #f5d78e;
+    font-family: Georgia, serif;
+    margin: 20px 0;
+    overflow-wrap: anywhere;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.small {
+    font-size: 13px;
+    color: #d8e2da;
+    line-height: 1.6;
+}
+
+.footer {
+    color: #d1d9d2;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+@media (max-width: 520px) {
+    .grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 9px;
+    }
+
+    .gift {
+        min-height: 90px;
+        font-size: 30px;
+    }
+
+    .panel {
+        padding: 22px 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div style="font-size:35px">🎄 ✨ 🎁</div>
+    <h1>Secret Santa</h1>
+    <div class="subtitle">THE CHRISTMAS EXCHANGE · 2026</div>
+</header>
+
+<!-- ENTRY SCREEN -->
+<section class="panel" id="entryScreen">
+
+    <h2>Who's the Santa today?</h2>
+
+    <p class="small">
+        Enter your name to begin your secret draw.
+        Choose carefully and keep your result private!
+    </p>
+
+    <input
+        type="text"
+        id="nameInput"
+        placeholder="Enter your name"
+        autocomplete="off"
+    >
+
+    <br>
+
+    <button class="primary" onclick="startGame()">
+        Enter the Game 🎅
+    </button>
+
+    <div class="message" id="entryMessage"></div>
+
+    <div class="progress" id="progress"></div>
+
+</section>
+
+<!-- GAME SCREEN -->
+<section class="panel hidden" id="gameScreen">
+
+    <h2>Pick Your Mystery Gift 🎁</h2>
+
+    <p class="small">
+        Choose one box. Your Secret Santa recipient
+        will be revealed privately.
+    </p>
+
+    <div class="grid" id="giftGrid"></div>
+
+    <div class="message" id="gameMessage"></div>
+
+</section>
+
+<!-- RESULT SCREEN -->
+<section class="panel hidden" id="resultScreen">
+
+    <div style="font-size:48px">🎉 🎁 🎄</div>
+
+    <h2>Your Secret Santa Recipient Is...</h2>
+
+    <div class="result-name" id="resultName"></div>
+
+    <p class="small">
+        This is your secret! Do not show your screen
+        to anyone else.
+    </p>
+
+    <button class="primary" onclick="hideResult()">
+        Hide My Result & Pass ➜
+    </button>
+
+</section>
+
+<!-- COMPLETION SCREEN -->
+<section class="panel hidden" id="completeScreen">
+
+    <div style="font-size:60px">🎄🎅🎁</div>
+
+    <h2>All Secret Santas Assigned!</h2>
+
+    <p>
+        Everyone has completed their secret draw.
+    </p>
+
+    <h2 style="font-size:25px">Merry Christmas! ✨</h2>
+
+    <p class="small">
+        Keep the surprises secret until the big reveal!
+    </p>
+
+</section>
+
+<div class="footer">
+    Made for a little Christmas magic ❤️
+</div>
+
+</div>
+
+<script>
+
+// ----------------------------------
+// PARTICIPANTS
+// ----------------------------------
+
+const people = [
+    "Yashika",
+    "Kartik",
+    "Yuvika",
+    "Gunjan",
+    "Priya",
+    "Zara",
+    "Janvi",
+    "Sneha",
+    "Kapil",
+    "Tiya",
+    "Deepanshu",
+    "Chhavi",
+    "Palak"
+];
+
+// The special restriction stays invisible in the interface.
+const restrictedGroup = [
+    "Yashika",
+    "Zara",
+    "Sneha",
+    "Yuvika"
+];
+
+// A NEW storage key, separate from the testing version.
+const STORAGE_KEY = "secret_santa_fresh_game_december_2026_v1";
+
+let selectedRecipients = [];
+let completedGivers = [];
+let currentPerson = "";
+let hasDrawn = false;
+
+
+// ----------------------------------
+// LOAD FRESH GAME PROGRESS
+// ----------------------------------
+
+function loadState() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) return;
+
+        const data = JSON.parse(saved);
+
+        if (
+            Array.isArray(data.selectedRecipients) &&
+            Array.isArray(data.completedGivers) &&
+            data.selectedRecipients.every(x => people.includes(x)) &&
+            data.completedGivers.every(x => people.includes(x)) &&
+            new Set(data.selectedRecipients).size === data.selectedRecipients.length &&
+            new Set(data.completedGivers).size === data.completedGivers.length &&
+            data.selectedRecipients.length === data.completedGivers.length
+        ) {
+            selectedRecipients = data.selectedRecipients;
+            completedGivers = data.completedGivers;
+        }
+    } catch (error) {
+        selectedRecipients = [];
+        completedGivers = [];
+    }
+}
+
+function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        selectedRecipients,
+        completedGivers
+    }));
+}
+
+
+// ----------------------------------
+// RESTRICTION CHECK
+// ----------------------------------
+
+function isRestricted(giver, recipient) {
+    return (
+        restrictedGroup.includes(giver) &&
+        restrictedGroup.includes(recipient)
+    );
+}
+
+function isValidPair(giver, recipient) {
+    return (
+        giver !== recipient &&
+        !isRestricted(giver, recipient)
+    );
+}
+
+
+// ----------------------------------
+// CHECK THAT FUTURE DRAWS CAN FINISH
+// ----------------------------------
+
+function canComplete(givers, recipients) {
+
+    if (givers.length !== recipients.length) return false;
+
+    const matched = {};
+
+    function assign(giver, visited) {
+
+        for (const recipient of recipients) {
+
+            if (
+                visited.has(recipient) ||
+                !isValidPair(giver, recipient)
+            ) continue;
+
+            visited.add(recipient);
+
+            if (
+                !matched[recipient] ||
+                assign(matched[recipient], visited)
+            ) {
+                matched[recipient] = giver;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    for (const giver of givers) {
+        if (!assign(giver, new Set())) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+
+// ----------------------------------
+// SHUFFLE MYSTERY BOXES
+// ----------------------------------
+
+function shuffle(array) {
+
+    const result = [...array];
+
+    for (let i = result.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [result[i], result[j]] = [result[j], result[i]];
+    }
+
+    return result;
+}
+
+
+// ----------------------------------
+// UPDATE PROGRESS
+// ----------------------------------
+
+function updateProgress() {
+
+    const remaining = people.length - completedGivers.length;
+
+    document.getElementById("progress").textContent =
+        `${completedGivers.length} of ${people.length} draws completed · ${remaining} remaining`;
+}
+
+
+// ----------------------------------
+// START GAME
+// ----------------------------------
+
+function startGame() {
+
+    const input = document.getElementById("nameInput");
+    const message = document.getElementById("entryMessage");
+
+    const typedName = input.value.trim();
+
+    message.textContent = "";
+
+    if (!typedName) {
+        message.textContent = "Please enter your name first.";
+        return;
+    }
+
+    const person = people.find(
+        name => name.toLowerCase() === typedName.toLowerCase()
+    );
+
+    if (!person) {
+        message.textContent = "Name not found. Please enter your correct name.";
+        return;
+    }
+
+    if (completedGivers.includes(person)) {
+        message.textContent = "You have already completed your Secret Santa draw!";
+        return;
+    }
+
+    if (completedGivers.length === people.length) {
+        showComplete();
+        return;
+    }
+
+    currentPerson = person;
+    hasDrawn = false;
+
+    document.getElementById("entryScreen").classList.add("hidden");
+    document.getElementById("gameScreen").classList.remove("hidden");
+
+    document.getElementById("gameMessage").textContent = "";
+
+    showBoxes();
+}
+
+
+// ----------------------------------
+// DISPLAY BOXES
+// ----------------------------------
+
+function showBoxes() {
+
+    const grid = document.getElementById("giftGrid");
+
+    grid.innerHTML = "";
+
+    const shuffledPeople = shuffle(people);
+
+    shuffledPeople.forEach(person => {
+
+        const button = document.createElement("button");
+
+        button.className = "gift";
+
+        const alreadyChosen = selectedRecipients.includes(person);
+
+        if (alreadyChosen) {
+            button.classList.add("used");
+        }
+
+        button.innerHTML = alreadyChosen
+            ? `🔒<span>TAKEN</span>`
+            : `🎁<span>MYSTERY</span>`;
+
+        button.onclick = () => selectName(person);
+
+        grid.appendChild(button);
+    });
+}
+
+
+// ----------------------------------
+// SELECT RECIPIENT
+// ----------------------------------
+
+function selectName(recipient) {
+
+    if (hasDrawn) return;
+
+    const message = document.getElementById("gameMessage");
+
+    // No one can select themselves.
+    if (recipient === currentPerson) {
+
+        message.textContent =
+            "It's your own name! Choose another one.";
+
+        return;
+    }
+
+    // No duplicate recipients.
+    if (selectedRecipients.includes(recipient)) {
+
+        message.textContent =
+            "This name has already been chosen! Choose another one.";
+
+        return;
+    }
+
+    // Hidden special restriction.
+    if (isRestricted(currentPerson, recipient)) {
+
+        message.textContent =
+            "This selection is not possible. Please choose another box!";
+
+        return;
+    }
+
+    // Verify that all remaining people can still be assigned.
+    const remainingGivers = people.filter(
+        person =>
+            person !== currentPerson &&
+            !completedGivers.includes(person)
+    );
+
+    const remainingRecipients = people.filter(
+        person =>
+            person !== recipient &&
+            !selectedRecipients.includes(person)
+    );
+
+    if (!canComplete(remainingGivers, remainingRecipients)) {
+
+        message.textContent =
+            "This selection is not possible. Please choose another box!";
+
+        return;
+    }
+
+    // Save successful draw.
+    hasDrawn = true;
+
+    selectedRecipients.push(recipient);
+    completedGivers.push(currentPerson);
+
+    saveState();
+
+    // Reveal only the current participant's result.
+    document.getElementById("gameScreen").classList.add("hidden");
+
+    document.getElementById("resultName").textContent = recipient;
+
+    document.getElementById("resultScreen").classList.remove("hidden");
+}
+
+
+// ----------------------------------
+// HIDE RESULT AND PASS DEVICE
+// ----------------------------------
+
+function hideResult() {
+
+    document.getElementById("resultScreen").classList.add("hidden");
+
+    currentPerson = "";
+    hasDrawn = false;
+
+    if (completedGivers.length === people.length) {
+
+        showComplete();
+
+    } else {
+
+        document.getElementById("nameInput").value = "";
+
+        document.getElementById("entryMessage").textContent = "";
+
+        updateProgress();
+
+        document.getElementById("entryScreen").classList.remove("hidden");
+    }
+}
+
+
+// ----------------------------------
+// COMPLETION
+// ----------------------------------
+
+function showComplete() {
+
+    document.getElementById("entryScreen").classList.add("hidden");
+    document.getElementById("gameScreen").classList.add("hidden");
+    document.getElementById("resultScreen").classList.add("hidden");
+
+    document.getElementById("completeScreen").classList.remove("hidden");
+}
+
+
+// ----------------------------------
+// INITIALISE
+// ----------------------------------
+
+loadState();
+updateProgress();
+
+if (completedGivers.length === people.length) {
+    showComplete();
+}
+
+</script>
+
+</body>
+</html>
